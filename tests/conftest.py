@@ -13,6 +13,8 @@ from pathlib import Path
 # The PasswordAuthMiddleware skips auth when this env var is not set
 # Set to empty string instead of deleting to prevent it from being reloaded
 os.environ["OPEN_NOTEBOOK_PASSWORD"] = ""
+# Same for a .env that routes every model call to the local Claude CLI.
+os.environ["OPEN_NOTEBOOK_CLAUDE_CLI_MODEL"] = ""
 
 # Load environment variables from .env file
 # This must be done BEFORE any imports that depend on environment variables
