@@ -1,7 +1,10 @@
+import os
+
 from esperanto import LanguageModel
 from langchain_core.language_models.chat_models import BaseChatModel
 from loguru import logger
 
+from open_notebook.ai.claude_cli import ClaudeCLI
 from open_notebook.ai.models import model_manager
 from open_notebook.exceptions import ConfigurationError
 from open_notebook.utils import token_count
@@ -20,7 +23,14 @@ async def provision_langchain_model(
     `to_langchain()` always passes `streaming` explicitly, and langchain-core
     treats an explicit `streaming=False` as a hard opt-out: `astream()` then
     silently falls back to one whole-message chunk.
+
+    If OPEN_NOTEBOOK_CLAUDE_CLI_MODEL is set, every call goes to the local
+    `claude -p` instead and the configured language models are ignored.
     """
+    cli_model = os.environ.get("OPEN_NOTEBOOK_CLAUDE_CLI_MODEL")
+    if cli_model:
+        return ClaudeCLI(model=cli_model, streaming=streaming)
+
     tokens = token_count(content)
     model = None
     selection_reason = ""
